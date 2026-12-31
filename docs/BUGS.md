@@ -12,3 +12,10 @@
 - **Cause:** Superscript footnote markers become normal digits when a PDF is turned into text.
 - **Fix:** Collect the footnote numbers on each page, then remove only those numbers, and only when they
   touch the previous word. Real numbers such as "rule 10" stay. Covered by `test_real_numbers_are_kept`.
+
+## 3. Asking for a section by number does not find it (Phase 3, open)
+- **Problem:** "What does section 3(1)(m) say?" does not return Section 3 of the Act in the top 5,
+  with vector or hybrid search.
+- **Cause:** Other rules and forms that *mention* "Section 3(1)" repeat those words more often than Section 3
+  itself, so keyword ranking prefers them. Embeddings capture meaning, not clause numbers.
+- **Fix:** Not fixed yet. Phase 5 measures it on the full question set first, then tests an improvement.

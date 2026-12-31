@@ -1,0 +1,17 @@
+[
+  {"question": "What is the quorum for a Gram Sabha meeting?", "expected": ["Rule 4"]},
+  {"question": "What evidence can a claimant give to prove forest rights?", "expected": ["Rule 13"]},
+  {"question": "What is the maximum area of land that can be given to a family?", "expected": ["Section 4", "Guideline i"]},
+  {"question": "How many days do I have to appeal against the Gram Sabha's resolution?", "expected": ["Section 6", "Rule 14"]},
+  {"question": "Who is the chairperson of the District Level Committee?", "expected": ["Rule 7"]},
+  {"question": "How many members must a Forest Rights Committee have?", "expected": ["Rule 3"]},
+  {"question": "Can forest rights be sold to someone else?", "expected": ["Section 4", "Annexure II"]},
+  {"question": "What is the punishment for an officer who breaks this law?", "expected": ["Section 7"]},
+  {"question": "Is honey a minor forest produce?", "expected": ["Section 2", "Guideline ii"]},
+  {"question": "Can a claim be rejected because there is no satellite image?", "expected": ["Rule 12A", "Guideline i"]},
+  {"question": "Can people be evicted while their claim is still being checked?", "expected": ["Section 4", "Guideline v"]},
+  {"question": "What does section 3(1)(m) say?", "expected": ["Section 3"]},
+  {"question": "How often must the State Level Monitoring Committee meet?", "expected": ["Rule 10"]},
+  {"question": "Which form is used to claim community forest resource rights?", "expected": ["Annexure I, Form C", "Rule 11"]},
+  {"question": "What does OTFD mean and how many generations are needed?", "expected": ["Section 2"]}
+]

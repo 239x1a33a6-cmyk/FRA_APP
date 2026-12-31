@@ -5,6 +5,7 @@ import os
 import psycopg
 import pytest
 
+from app import retrieval
 from app.chunking import Chunk
 from app.db import chunks_table_exists, create_pool
 from scripts import ingest
@@ -69,3 +70,25 @@ def test_ingesting_twice_adds_nothing_and_changes_replace_old_text(pool, monkeyp
         assert ingest.save_document(conn, "test-doc", [first]) == (0, 0)
         assert ingest.save_document(conn, "test-doc", [second]) == (1, 1)
         conn.rollback()
+
+
+def test_hybrid_search_finds_exact_words_that_vector_search_misses(pool, monkeypatch):
+    near, far = [1.0] + [0.0] * 383, [0.0, 1.0] + [0.0] * 382
+    vectors = {"boats": near, "cattle": far}
+    monkeypatch.setattr(
+        ingest, "embed_passages", lambda texts: [vectors[text.split()[-1]] for text in texts]
+    )
+    monkeypatch.setattr(retrieval, "embed_query", lambda text: near)
+    chunks = [Chunk(1, 1, "Rule 1", "about boats"), Chunk(2, 2, "Rule 2", "about cattle")]
+    with pool.connection() as conn:
+        conn.execute("DELETE FROM chunks")
+        ingest.save_document(conn, "test-doc", chunks)
+    try:
+        by_vector = retrieval.search(pool, "who owns the cattle?", "vector")
+        by_hybrid = retrieval.search(pool, "who owns the cattle?", "hybrid")
+        assert [chunk.section for chunk in by_vector] == ["Rule 1", "Rule 2"]
+        assert by_hybrid[0].section == "Rule 2"
+        assert retrieval.search(pool, "?!' & | <->", "hybrid")  # odd input does not crash
+    finally:
+        with pool.connection() as conn:
+            conn.execute("DELETE FROM chunks")
