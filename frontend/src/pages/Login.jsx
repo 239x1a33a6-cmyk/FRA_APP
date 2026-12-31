@@ -58,7 +58,6 @@ export default function Login() {
                 <p className="text-center mb-2" style={{ fontSize: '0.75rem', color: '#888' }}>Quick Demo Access</p>
                 <div className="row g-1">
                     {[
-                        ['admin@fra.gov.in', 'Admin'],
                         ['frc@fra.gov.in', 'FRC'],
                         ['gramsabha@fra.gov.in', 'Gram Sabha'],
                         ['sdlc@fra.gov.in', 'SDLC'],

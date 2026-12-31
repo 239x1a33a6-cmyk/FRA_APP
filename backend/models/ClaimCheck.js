@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 // It never changes the claim itself.
 const claimCheckSchema = new mongoose.Schema(
     {
-        claimId: { type: mongoose.Schema.Types.ObjectId, ref: "Claim", required: true, index: true },
+        claimId: { type: mongoose.Schema.Types.ObjectId, ref: "Claim", required: true },
         requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
 
         status: {
@@ -33,6 +33,14 @@ const claimCheckSchema = new mongoose.Schema(
         decidedAt: { type: Date, default: null }
     },
     { timestamps: true }
+);
+
+claimCheckSchema.index({ claimId: 1, createdAt: -1 });
+
+// MongoDB itself allows only one RUNNING check per claim, even for two clicks at the same moment.
+claimCheckSchema.index(
+    { claimId: 1 },
+    { name: "one_running_check", unique: true, partialFilterExpression: { status: "RUNNING" } }
 );
 
 module.exports = mongoose.model("ClaimCheck", claimCheckSchema);

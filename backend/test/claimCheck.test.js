@@ -60,6 +60,14 @@ test("officers get past the role check", async () => {
     assert.equal((await send("POST", `/api/ai/claims/${ID}/checks`, { role: "OFFICER" })).status, 404);
 });
 
+test("a claim that is being checked cannot be checked twice at once", async () => {
+    claimLookup.mock.mockImplementationOnce(async () => ({ _id: ID, claimNumber: "FRA-1" }));
+    mock.method(ClaimCheck, "updateMany", async () => {});
+    // What MongoDB answers when the "one_running_check" index refuses a second one
+    mock.method(ClaimCheck, "create", async () => { throw Object.assign(new Error("duplicate"), { code: 11000 }); });
+    assert.equal((await send("POST", `/api/ai/claims/${ID}/checks`, { role: "OFFICER" })).status, 409);
+});
+
 test("only ACCEPTED or DISMISSED can be saved", async () => {
     const response = await send("PATCH", `/api/ai/claim-checks/${ID}`, { role: "OFFICER", body: { decision: "APPROVED" } });
     assert.equal(response.status, 400);

@@ -4,10 +4,28 @@ const { postToAiService } = require("../utils/aiClient");
 const { createAuditLog } = require("../utils/auditLogger");
 
 const HISTORY_LIMIT = 10;
+const RUN_TIME_LIMIT_MS = 2 * 60 * 1000;
 
 const audit = (req, check, action, description) => createAuditLog({
     userId: req.user._id, action, entityType: "ClaimCheck", entityId: check._id, description
 });
+
+// A restart can leave a check RUNNING forever, which would block new ones.
+const closeStaleChecks = (claimId) => ClaimCheck.updateMany(
+    { claimId, status: "RUNNING", createdAt: { $lt: new Date(Date.now() - RUN_TIME_LIMIT_MS) } },
+    { status: "FAILED", error: "This check was interrupted" }
+);
+
+// Returns null if another check of this claim is running. The unique index decides,
+// because looking first and creating second would leave a gap between the two steps.
+const startCheck = async (claimId, requestedBy) => {
+    try {
+        return await ClaimCheck.create({ claimId, requestedBy });
+    } catch (error) {
+        if (error.code === 11000) return null;
+        throw error;
+    }
+};
 
 // POST /api/ai/claims/:id/checks
 const runClaimCheck = async (req, res, next) => {
@@ -16,7 +34,10 @@ const runClaimCheck = async (req, res, next) => {
         const claim = await Claim.findById(req.params.id);
         if (!claim) return res.status(404).json({ message: "Claim not found" });
 
-        check = await ClaimCheck.create({ claimId: claim._id, requestedBy: req.user._id });
+        await closeStaleChecks(claim._id);
+        check = await startCheck(claim._id, req.user._id);
+        if (!check) return res.status(409).json({ message: "This claim is already being checked" });
+
         const result = await postToAiService("/check-claim", {
             claim_id: claim._id.toString(), check_id: check._id.toString()
         });

@@ -75,3 +75,18 @@
 - **Problem:** The workflow list marked "Completed" as done for claims that had only been submitted.
 - **Cause:** The code treated every status except IN_PROCESS as finished.
 - **Fix:** `ClaimDetails.jsx` now checks that the claim is really at the COMPLETED stage.
+
+## 12. A decision could be saved as its opposite (existing bug, fixed in Phase 9)
+- **Problem:** Through the API, a DLC "RECOMMENDED" was saved as REJECTED, and a Gram Sabha "REJECTED" moved
+  the claim forward. The app's own forms never sent these values.
+- **Cause:** The server did not check that a decision suits the committee's level, and treated every
+  DLC value except APPROVED as a rejection.
+- **Fix:** `ALLOWED_DECISIONS` in `claimController.js` refuses the wrong values with a 400. The test was
+  written first and failed before the fix.
+
+## 13. Two clicks at the same moment started two claim checks (Phase 9)
+- **Problem:** The first fix looked for a running check and then created one. Its test passed, but two real
+  requests at the same time both ran.
+- **Cause:** A race condition: both requests looked before either had created its check.
+- **Fix:** A partial unique index in MongoDB (`one_running_check`) allows one RUNNING check per claim.
+  Tested with two real simultaneous requests: one runs, the other gets a 409.
