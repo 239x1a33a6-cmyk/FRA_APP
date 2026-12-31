@@ -29,3 +29,9 @@ Thumbs.db
 
 # dotenvx encrypted env
 .env.keys
+
+# Python (ai-service)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
