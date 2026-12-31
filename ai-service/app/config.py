@@ -18,8 +18,13 @@ class Settings(BaseSettings):
     # SecretStr prints as '**********', so secrets do not leak into logs.
     database_url: SecretStr = Field(min_length=1)
     ai_service_key: SecretStr = Field(min_length=32)
-    anthropic_api_key: SecretStr = SecretStr("")
-    claude_model: str = "claude-haiku-5-5"
+
+    # Any provider with an OpenAI-compatible API works: Groq, Ollama and others.
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: SecretStr = SecretStr("")
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_reasoning_effort: str = "low"
+    llm_timeout_seconds: float = 30
 
 
 @lru_cache

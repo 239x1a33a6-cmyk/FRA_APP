@@ -7,10 +7,12 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from psycopg_pool import PoolTimeout
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.answering import Answer, answer_question
 from app.config import get_settings
 from app.db import chunks_table_exists, create_pool
+from app.llm import LLMError
 from app.security import require_service_key
 
 logger = logging.getLogger("uvicorn.error")
@@ -18,6 +20,10 @@ logger = logging.getLogger("uvicorn.error")
 
 class HealthResponse(BaseModel):
     status: str
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
 
 
 @asynccontextmanager
@@ -57,3 +63,20 @@ def ready(request: Request) -> HealthResponse:
             status.HTTP_503_SERVICE_UNAVAILABLE, "Database is not set up: run scripts.setup_db"
         )
     return HealthResponse(status="ready")
+
+
+@app.post("/ask", dependencies=[Depends(require_service_key)])
+def ask(body: AskRequest, request: Request) -> Answer:
+    """Answer a question about the Forest Rights Act, with sources."""
+    try:
+        return answer_question(request.app.state.pool, body.question)
+    except LLMError as error:
+        logger.error("LLM failed: %s", error)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "The AI model is unavailable. Try again soon."
+        ) from error
+    except (psycopg.Error, PoolTimeout) as error:
+        logger.error("Search failed: %s", type(error).__name__)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Database unavailable"
+        ) from error

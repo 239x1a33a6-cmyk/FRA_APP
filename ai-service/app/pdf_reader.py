@@ -7,6 +7,8 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
+from app.sources import Source
+
 MIN_CHARS_PER_PAGE = 20
 
 # Printed on every page; not part of the law.
@@ -32,18 +34,6 @@ class IngestionError(Exception):
 class Line:
     page: int  # page number in the PDF file, starting at 1
     text: str
-
-
-@dataclass(frozen=True)
-class Source:
-    document: str
-    file: str
-    sha256: str
-    url: str
-    publisher: str
-    first_page: int
-    last_page: int
-    style: str
 
 
 def read_source(source: Source, docs_dir: Path) -> list[Line]:

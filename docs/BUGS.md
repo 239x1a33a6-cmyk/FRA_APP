@@ -19,3 +19,17 @@
 - **Cause:** Other rules and forms that *mention* "Section 3(1)" repeat those words more often than Section 3
   itself, so keyword ranking prefers them. Embeddings capture meaning, not clause numbers.
 - **Fix:** Not fixed yet. Phase 5 measures it on the full question set first, then tests an improvement.
+
+## 4. The local model froze the laptop (Phase 4)
+- **Problem:** The first real answer timed out after 3 minutes and the laptop hung.
+- **Cause:** The Ollama log shows the 8B model using 4.4 GB. With Docker also running, an 8 GB Mac ran out
+  of memory. It was not a network problem.
+- **Fix:** Use `qwen3:1.7b` (1.4 GB) for development, with a 90 second timeout.
+
+## 5. A valid citation does not prove a correct sentence (Phase 4, open)
+- **Problem:** Asked about the appeal deadline, the small model wrote "60 days ... extended to 30 days".
+  Rule 12A(3) says 60 days, extendable by a further period of 30 days. The cited rules were real and relevant.
+- **Cause:** Our code checks that each cited chunk was retrieved. It cannot check that the sentence
+  says the same thing as the chunk. A 1.7B model also makes more wording mistakes than a large one.
+- **Fix:** Not fixed yet. The UI will show the source text beside the answer, and Phase 5 measures
+  accuracy with a stronger model.

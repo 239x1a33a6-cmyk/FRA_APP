@@ -8,16 +8,14 @@ import argparse
 import hashlib
 import json
 import sys
-from pathlib import Path
 
 import psycopg
 
 from app.chunking import Chunk, chunk_lines
 from app.config import get_settings
 from app.embeddings import MODEL_NAME, count_tokens, embed_passages
-from app.pdf_reader import IngestionError, Source, read_source
-
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+from app.pdf_reader import IngestionError, read_source
+from app.sources import DOCS_DIR, load_sources
 
 INSERT = """
     INSERT INTO public.chunks
@@ -25,11 +23,6 @@ INSERT = """
     VALUES (%s, %s, %s, %s, %s, %s::extensions.vector, %s)
     ON CONFLICT (content_hash) DO NOTHING
 """
-
-
-def load_sources() -> list[Source]:
-    entries = json.loads((DATA_DIR / "sources.json").read_text(encoding="utf-8"))
-    return [Source(**entry) for entry in entries]
 
 
 def hash_chunk(document: str, chunk: Chunk) -> str:
@@ -71,7 +64,7 @@ def main() -> None:
     # Read and check every PDF before changing anything in the database.
     documents = {
         source.document: chunk_lines(
-            read_source(source, DATA_DIR / "docs"), source.style, count_tokens
+            read_source(source, DOCS_DIR), source.style, count_tokens
         )
         for source in load_sources()
     }

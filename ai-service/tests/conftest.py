@@ -7,7 +7,8 @@ TEST_KEY = "test-key-that-is-at-least-32-characters"
 # Environment variables win over .env. Port 1 has no database, so by default
 # the tests run in "database is down" mode.
 os.environ["AI_SERVICE_KEY"] = TEST_KEY
-os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["LLM_BASE_URL"] = "http://127.0.0.1:1/v1"
+os.environ["LLM_API_KEY"] = "test"
 os.environ["DATABASE_URL"] = "postgresql://nobody@127.0.0.1:1/none"
 
 import pytest

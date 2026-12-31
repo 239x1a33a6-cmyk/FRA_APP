@@ -8,7 +8,7 @@ from pypdf import PdfWriter
 
 from app.chunking import MAX_TOKENS, chunk_lines, join_lines, split_by_size
 from app.pdf_reader import IngestionError, Line, clean_page, read_source
-from scripts.ingest import DATA_DIR, load_sources
+from app.sources import DOCS_DIR, load_sources
 
 
 def count_words(text):
@@ -20,7 +20,7 @@ def count_words(text):
 def documents():
     return {
         source.style: chunk_lines(
-            read_source(source, DATA_DIR / "docs"), source.style, count_words
+            read_source(source, DOCS_DIR), source.style, count_words
         )
         for source in load_sources()
     }
