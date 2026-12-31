@@ -16,6 +16,13 @@ const VALID_TRANSITIONS = {
     DLC_REVIEW: "COMPLETED"
 };
 
+// What each committee may decide
+const ALLOWED_DECISIONS = {
+    GRAM_SABHA: ["RECOMMENDED", "NOT_RECOMMENDED", "RETURNED"],
+    SDLC: ["RECOMMENDED", "NOT_RECOMMENDED", "RETURNED"],
+    DLC: ["APPROVED", "REJECTED", "RETURNED"]
+};
+
 // Helper to create history entry
 const addHistory = async ({ claimId, fromStage, toStage, action, performedBy, authorityId, remarks }) => {
     await ClaimHistory.create({ claimId, fromStage, toStage, action, performedBy, authorityId: authorityId || null, remarks: remarks || "" });
@@ -260,6 +267,10 @@ const submitDecision = async (req, res, next) => {
 
         if (!decisionLevel || !decision) {
             return res.status(400).json({ message: "decisionLevel and decision are required" });
+        }
+
+        if (!Object.hasOwn(ALLOWED_DECISIONS, decisionLevel) || !ALLOWED_DECISIONS[decisionLevel].includes(decision)) {
+            return res.status(400).json({ message: `'${decision}' is not a valid decision for ${decisionLevel}` });
         }
 
         // Validate stage matches decision level
