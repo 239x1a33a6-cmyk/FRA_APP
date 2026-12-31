@@ -26,10 +26,10 @@
   of memory. It was not a network problem.
 - **Fix:** Use `qwen3:1.7b` (1.4 GB) for development, with a 90 second timeout.
 
-## 5. A valid citation does not prove a correct sentence (Phase 4, open)
-- **Problem:** Asked about the appeal deadline, the small model wrote "60 days ... extended to 30 days".
-  Rule 12A(3) says 60 days, extendable by a further period of 30 days. The cited rules were real and relevant.
-- **Cause:** Our code checks that each cited chunk was retrieved. It cannot check that the sentence
-  says the same thing as the chunk. A 1.7B model also makes more wording mistakes than a large one.
+## 5. A real citation does not prove the source supports the answer (Phase 4, open)
+- **Problem:** For "What is the maximum land area?", the answer (4 hectares, Section 4) was right, but the
+  small model also cited claim Form A, which does not mention that limit.
+- **Cause:** Our code checks that each cited chunk was retrieved. It cannot check that the chunk
+  supports the sentence. A 1.7B model also tends to cite too many sources.
 - **Fix:** Not fixed yet. The UI will show the source text beside the answer, and Phase 5 measures
   accuracy with a stronger model.
