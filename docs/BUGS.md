@@ -13,12 +13,15 @@
 - **Fix:** Collect the footnote numbers on each page, then remove only those numbers, and only when they
   touch the previous word. Real numbers such as "rule 10" stay. Covered by `test_real_numbers_are_kept`.
 
-## 3. Asking for a section by number does not find it (Phase 3, open)
-- **Problem:** "What does section 3(1)(m) say?" does not return Section 3 of the Act in the top 5,
+## 3. Asking for a section by number does not find it (found in Phase 3, fixed in Phase 5)
+- **Problem:** "What does section 3(1)(m) say?" did not return Section 3 of the Act in the top 5,
   with vector or hybrid search.
 - **Cause:** Other rules and forms that *mention* "Section 3(1)" repeat those words more often than Section 3
   itself, so keyword ranking prefers them. Embeddings capture meaning, not clause numbers.
-- **Fix:** Not fixed yet. Phase 5 measures it on the full question set first, then tests an improvement.
+- **Fix:** `find_referenced` in `app/retrieval.py` reads the section or rule number from the question and
+  looks it up directly. Correct source in top 5 for hybrid search: 19/21 before, 20/21 after.
+- **Tried and dropped:** ignoring words that appear in over 30% of chunks. Together with the lookup it found
+  no more sources and lowered MRR from 0.758 to 0.726.
 
 ## 4. The local model froze the laptop (Phase 4)
 - **Problem:** The first real answer timed out after 3 minutes and the laptop hung.
@@ -33,3 +36,12 @@
   supports the sentence. A 1.7B model also tends to cite too many sources.
 - **Fix:** Not fixed yet. The UI will show the source text beside the answer, and Phase 5 measures
   accuracy with a stronger model.
+
+## 6. A confident wrong answer with a real citation (Phase 5, open)
+- **Problem:** Question 2 of the evaluation asks how long a family must have lived in the forest to be an
+  "other traditional forest dweller". The baseline run said "not found". The second run answered
+  "before 13 December 2005" and cited Section 4. The right answer is three generations (75 years), Section 2(o).
+- **Cause:** Search does not return Section 2 for this question (vector rank 4, keyword rank 26). The model
+  then answered from a related section. Both runs used the same search results for this question, so
+  the model itself is not fully repeatable, even at temperature 0.
+- **Fix:** Not fixed yet. The citation check cannot catch this, because the cited chunk is real.

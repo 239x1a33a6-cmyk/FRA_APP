@@ -1,8 +1,10 @@
 """Finds the chunks that best match a question. No LLM is used here."""
 
+import re
 from dataclasses import dataclass
 from typing import Literal
 
+from psycopg import Connection
 from psycopg.rows import class_row
 from psycopg_pool import ConnectionPool
 
@@ -11,6 +13,7 @@ from app.embeddings import embed_query
 TOP_K = 5
 CANDIDATES = 20  # how many results each search passes on to the fusion step
 RRF_K = 60  # the usual constant; it stops rank 1 from dominating
+MAX_REFERENCED = 2  # places kept for a provision named in the question
 
 SearchMode = Literal["hybrid", "vector"]
 
@@ -44,6 +47,15 @@ KEYWORD_SEARCH = """
     LIMIT %(limit)s
 """
 
+# For questions that name a provision, such as "section 3(1)(m)".
+REFERENCE = re.compile(r"\b(section|rule)\s+(\d{1,2}[a-z]?)((?:\([0-9a-z]{1,3}\))*)", re.IGNORECASE)
+REFERENCE_SEARCH = """
+    SELECT id FROM public.chunks
+    WHERE starts_with(section, %(heading)s)
+    ORDER BY strpos(content, %(clause)s) = 0, id   -- chunks with the clause come first
+    LIMIT %(limit)s
+"""
+
 LOAD_CHUNKS = """
     SELECT id, document, page, page_end, section, content
     FROM public.chunks WHERE id = ANY(%s)
@@ -56,17 +68,40 @@ def search(
     """Return the best chunks for a question, best first."""
     vector = str(embed_query(question))  # done before borrowing a connection
     with pool.connection() as conn:
-        rankings = [
-            [row[0] for row in conn.execute(VECTOR_SEARCH, {"vector": vector, "limit": CANDIDATES})]
-        ]
+        rankings = [_ids(conn, VECTOR_SEARCH, vector=vector, limit=CANDIDATES)]
+        referenced: list[int] = []
         if mode == "hybrid":
-            rows = conn.execute(KEYWORD_SEARCH, {"question": question, "limit": CANDIDATES})
-            rankings.append([row[0] for row in rows])
+            rankings.append(_ids(conn, KEYWORD_SEARCH, question=question, limit=CANDIDATES))
+            referenced = find_referenced(conn, question)
 
-        best_ids = fuse_rankings(rankings)[:top_k]
+        # dict.fromkeys removes repeats but keeps the order.
+        best_ids = list(dict.fromkeys(referenced + fuse_rankings(rankings)))[:top_k]
         with conn.cursor(row_factory=class_row(SearchResult)) as cursor:
             chunks = {chunk.id: chunk for chunk in cursor.execute(LOAD_CHUNKS, [best_ids])}
     return [chunks[chunk_id] for chunk_id in best_ids if chunk_id in chunks]
+
+
+def _ids(conn: Connection, sql: str, **params: object) -> list[int]:
+    return [row[0] for row in conn.execute(sql, params)]
+
+
+def find_referenced(conn: Connection, question: str) -> list[int]:
+    """If the question names a section or rule, look it up directly."""
+    reference = parse_reference(question)
+    if not reference:
+        return []
+    heading, clause = reference
+    return _ids(conn, REFERENCE_SEARCH, heading=heading, clause=clause, limit=MAX_REFERENCED)
+
+
+def parse_reference(question: str) -> tuple[str, str] | None:
+    """'section 3(1)(m)' becomes ('Section 3:', '(m)')."""
+    match = REFERENCE.search(question)
+    if not match:
+        return None
+    word, number, clauses = match.groups()
+    last_clause = clauses[clauses.rfind("("):] if clauses else ""
+    return f"{word.capitalize()} {number.upper()}:", last_clause.lower()
 
 
 def fuse_rankings(rankings: list[list[int]]) -> list[int]:
