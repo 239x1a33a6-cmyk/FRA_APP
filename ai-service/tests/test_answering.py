@@ -21,7 +21,8 @@ def test_valid_answer_shows_a_source_the_user_can_check():
     result = check_reply(reply(), CHUNKS)
     assert result.found and result.answer == "Four hectares."
     assert (result.citations[0].page, result.citations[0].section) == (8, "Section 4: Recognition")
-    assert result.citations[0].url.endswith("#page=8")
+    assert result.citations[0].url == "/documents/forest_rights_act_2006.pdf#page=8"
+    assert result.citations[0].official_url.startswith("https://indiacode.gov.in/")
 
 
 @pytest.mark.parametrize("citations", [[999], [7, 999], []])

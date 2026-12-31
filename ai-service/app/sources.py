@@ -27,7 +27,11 @@ def load_sources() -> tuple[Source, ...]:
     return tuple(Source(**entry) for entry in entries)
 
 
-def page_url(document: str, page: int) -> str:
-    """Link that opens the official PDF at the cited page."""
-    url = next(source.url for source in load_sources() if source.document == document)
-    return f"{url}#page={page}"
+def page_links(document: str, page: int) -> tuple[str, str]:
+    """Links to the cited page: our own copy, and the official website.
+
+    The website serves the copy from frontend/public/documents, because
+    government sites are sometimes down.
+    """
+    source = next(source for source in load_sources() if source.document == document)
+    return f"/documents/{source.file}#page={page}", f"{source.url}#page={page}"

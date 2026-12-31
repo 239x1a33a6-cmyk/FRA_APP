@@ -96,3 +96,10 @@ def test_scanned_page_stops_ingestion(tmp_path):
     )
     with pytest.raises(IngestionError, match="scanned"):
         read_source(source, tmp_path)
+
+
+def test_website_serves_the_same_pdfs_we_ingested():
+    website_dir = DOCS_DIR.parents[2] / "frontend" / "public" / "documents"
+    for source in load_sources():
+        served = hashlib.sha256((website_dir / source.file).read_bytes()).hexdigest()
+        assert served == source.sha256

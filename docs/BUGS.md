@@ -45,3 +45,15 @@
   then answered from a related section. Both runs used the same search results for this question, so
   the model itself is not fully repeatable, even at temperature 0.
 - **Fix:** Not fixed yet. The citation check cannot catch this, because the cited chunk is real.
+
+## 7. The app could not be used on a phone (existing bug, fixed in Phase 7)
+- **Problem:** On small screens the sidebar covered the page and blocked taps.
+- **Cause:** The sidebar has a fixed position and 240px width. The small-screen CSS removed the page margin but
+  never hid the sidebar.
+- **Fix:** `Layout.jsx` now shows a top bar with a menu button, and the sidebar slides in when it is pressed.
+
+## 8. Source links stopped working when a government site went down (Phase 7)
+- **Problem:** Links to the Rules PDF returned 502, so users could not check the answer.
+- **Cause:** Citations pointed only to tribal.nic.in, which was down.
+- **Fix:** The website serves its own copy of each PDF, with the official link beside it. A test compares
+  the copies with the ingested files, so the page numbers always match.

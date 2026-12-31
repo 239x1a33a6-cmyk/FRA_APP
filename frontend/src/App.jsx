@@ -18,6 +18,7 @@ import Authorities from './pages/Authorities'
 import AdministrativeUnits from './pages/AdministrativeUnits'
 import AuditLogs from './pages/AuditLogs'
 import Profile from './pages/Profile'
+import AskTheLaw from './pages/AskTheLaw'
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth()
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="beneficiaries" element={<Beneficiaries />} />
         <Route path="beneficiaries/:id" element={<BeneficiaryDetails />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="ask" element={<AskTheLaw />} />
         <Route path="users" element={<AdminRoute><Users /></AdminRoute>} />
         <Route path="authorities" element={<AdminRoute><Authorities /></AdminRoute>} />
         <Route path="administrative-units" element={<AdminRoute><AdministrativeUnits /></AdminRoute>} />

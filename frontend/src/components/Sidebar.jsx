@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 
 const Icon = ({ ch }) => <span className="icon">{ch}</span>
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
     const { user, logout, isAdmin } = useAuth()
     const navigate = useNavigate()
     const authorityType = user?.authorityId?.type
@@ -16,7 +16,8 @@ export default function Sidebar() {
     const initials = user?.name?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
     return (
-        <aside className="sidebar">
+        // Any click on a link closes the menu on small screens.
+        <aside className="sidebar" onClick={e => e.target.closest('a') && onNavigate()}>
             <div className="sidebar-brand">
                 <h6>Government of India</h6>
                 <h5>🌿 FRA Atlas</h5>
@@ -32,6 +33,9 @@ export default function Sidebar() {
                 </NavLink>
                 <NavLink to="/beneficiaries" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                     <Icon ch="👥" /> Beneficiaries
+                </NavLink>
+                <NavLink to="/ask" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                    <Icon ch="💬" /> Ask the Law
                 </NavLink>
 
                 {/* FRC specific */}

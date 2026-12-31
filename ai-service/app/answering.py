@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.llm import ask_for_json
 from app.retrieval import SearchResult, search
-from app.sources import page_url
+from app.sources import page_links
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -46,7 +46,8 @@ class Citation(BaseModel):
     page_end: int
     section: str
     text: str
-    url: str
+    url: str  # our copy of the PDF
+    official_url: str
 
 
 class Answer(BaseModel):
@@ -93,6 +94,7 @@ def check_reply(reply: ModelReply, chunks: list[SearchResult]) -> Answer:
 
 
 def to_citation(chunk: SearchResult) -> Citation:
+    url, official_url = page_links(chunk.document, chunk.page)
     return Citation(
         chunk_id=chunk.id,
         document=chunk.document,
@@ -100,5 +102,6 @@ def to_citation(chunk: SearchResult) -> Citation:
         page_end=chunk.page_end,
         section=chunk.section,
         text=chunk.content,
-        url=page_url(chunk.document, chunk.page),
+        url=url,
+        official_url=official_url,
     )
