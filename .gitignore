@@ -38,3 +38,4 @@ __pycache__/
 
 # Supabase connection for ai-service
 ai-service/.env.supabase
+.model_cache/

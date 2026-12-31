@@ -53,7 +53,8 @@ export default function ClaimDetails() {
             api.get(`/claims/${id}/verifications`),
             api.get(`/claims/${id}/decisions`),
             api.get(`/claims/${id}/documents`),
-            api.get('/claims/document-types')
+            // Only used for labels and the form, so the page must still open without it.
+            api.get('/claims/document-types').catch(() => ({ data: [] }))
         ]).then(([c, h, v, d, docs, types]) => {
             setClaim(c.data); setHistory(h.data); setVerifications(v.data)
             setDecisions(d.data); setDocuments(docs.data); setDocumentTypes(types.data)
