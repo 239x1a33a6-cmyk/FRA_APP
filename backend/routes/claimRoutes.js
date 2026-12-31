@@ -4,13 +4,14 @@ const {
     createClaim, getClaims, getClaimStats, getClaimById, updateClaim,
     forwardToFRC, submitVerification, submitDecision,
     getClaimHistory, getClaimVerifications, getClaimDecisions,
-    getClaimDocuments, addDocument
+    getClaimDocuments, addDocument, getDocumentTypes
 } = require("../controllers/claimController");
 const { protect } = require("../middleware/auth");
 const { authorizeRoles } = require("../middleware/authorize");
 
-// Stats (must be before /:id)
+// Fixed paths (must be before /:id)
 router.get("/stats", protect, getClaimStats);
+router.get("/document-types", protect, getDocumentTypes);
 
 // Core CRUD
 router.post("/", protect, authorizeRoles("ADMIN", "OFFICER"), createClaim);

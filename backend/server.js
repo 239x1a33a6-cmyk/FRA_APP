@@ -15,6 +15,7 @@ const beneficiaryRoutes = require("./routes/beneficiaryRoutes");
 const claimRoutes = require("./routes/claimRoutes");
 const auditLogRoutes = require("./routes/auditLogRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const internalRoutes = require("./routes/internalRoutes");
 
 dotenv.config();
 
@@ -59,6 +60,7 @@ app.use("/api/beneficiaries", beneficiaryRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/audit-logs", auditLogRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/internal", internalRoutes); // called by the AI service, not by browsers
 
 // Health check
 app.get("/", (req, res) => {

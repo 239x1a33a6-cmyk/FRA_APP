@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import AddDocumentForm from '../components/AddDocumentForm'
+import ClaimChecker from '../components/ClaimChecker'
 
 const STAGES = ['GRAM_SABHA', 'FRC_VERIFICATION', 'GRAM_SABHA_DECISION', 'SDLC_REVIEW', 'DLC_REVIEW', 'COMPLETED']
 const STAGE_LABELS = {
@@ -15,7 +17,7 @@ function WorkflowTimeline({ currentStage, overallStatus }) {
     return (
         <div className="workflow-timeline">
             {STAGES.map((stage, i) => {
-                const isDone = i < currentIdx || (stage === 'COMPLETED' && overallStatus !== 'IN_PROCESS')
+                const isDone = i < currentIdx || (stage === 'COMPLETED' && currentStage === 'COMPLETED')
                 const isActive = i === currentIdx && stage !== 'COMPLETED'
                 const isLast = i === STAGES.length - 1
                 let cls = isDone ? 'done' : isActive ? 'active' : 'pending'
@@ -47,6 +49,7 @@ export default function ClaimDetails() {
     const [verifications, setVerifications] = useState([])
     const [decisions, setDecisions] = useState([])
     const [documents, setDocuments] = useState([])
+    const [documentTypes, setDocumentTypes] = useState([])
     const [tab, setTab] = useState('overview')
     const [loading, setLoading] = useState(true)
     const [forwarding, setForwarding] = useState(false)
@@ -58,10 +61,11 @@ export default function ClaimDetails() {
             api.get(`/claims/${id}/history`),
             api.get(`/claims/${id}/verifications`),
             api.get(`/claims/${id}/decisions`),
-            api.get(`/claims/${id}/documents`)
-        ]).then(([c, h, v, d, docs]) => {
+            api.get(`/claims/${id}/documents`),
+            api.get('/claims/document-types')
+        ]).then(([c, h, v, d, docs, types]) => {
             setClaim(c.data); setHistory(h.data); setVerifications(v.data)
-            setDecisions(d.data); setDocuments(docs.data)
+            setDecisions(d.data); setDocuments(docs.data); setDocumentTypes(types.data)
         }).finally(() => setLoading(false))
     }
 
@@ -124,7 +128,7 @@ export default function ClaimDetails() {
                 {/* Right column — tabs */}
                 <div className="col-12 col-md-9">
                     <ul className="nav nav-tabs mb-3">
-                        {['overview', 'details', 'verification', 'decisions', 'documents', 'history'].map(t => (
+                        {['overview', 'details', 'verification', 'decisions', 'documents', 'history', ...(isOfficer() ? ['AI check'] : [])].map(t => (
                             <li key={t} className="nav-item">
                                 <button className={`nav-link ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
                                     {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -224,20 +228,24 @@ export default function ClaimDetails() {
                             ))
                     )}
 
-                    {tab === 'documents' && (
-                        documents.length === 0 ? <div className="empty-state"><span className="fs-1">📄</span><p>No documents attached</p></div>
+                    {tab === 'documents' && <>
+                        {documents.length === 0 ? <div className="empty-state"><span className="fs-1">📄</span><p>No documents attached</p></div>
                             : <div className="section-card">
                                 {documents.map(d => (
                                     <div className="d-flex justify-content-between align-items-center py-2 border-bottom" key={d._id}>
                                         <div>
                                             <div style={{ fontWeight: 500, fontSize: '0.84rem' }}>{d.documentName}</div>
-                                            <div style={{ fontSize: '0.72rem', color: '#888' }}>{d.documentType} · Uploaded by {d.uploadedBy?.name}</div>
+                                            <div style={{ fontSize: '0.72rem', color: '#888' }}>{documentTypes.find(t => t.key === d.documentType)?.label || d.documentType} · Uploaded by {d.uploadedBy?.name}</div>
                                         </div>
                                         <a href={d.documentUrl} target="_blank" rel="noreferrer" className="btn btn-outline-primary btn-sm">📎 View</a>
                                     </div>
                                 ))}
-                            </div>
-                    )}
+                            </div>}
+                        {isOfficer() && <AddDocumentForm claimId={id} documentTypes={documentTypes}
+                            onAdded={doc => setDocuments(list => [{ ...doc, uploadedBy: user }, ...list])} />}
+                    </>}
+
+                    {tab === 'AI check' && <ClaimChecker claimId={id} />}
 
                     {tab === 'history' && (
                         <div className="section-card">

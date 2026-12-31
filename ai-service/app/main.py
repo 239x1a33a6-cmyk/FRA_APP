@@ -9,10 +9,11 @@ from fastapi import Depends, FastAPI, HTTPException, Request, status
 from psycopg_pool import PoolTimeout
 from pydantic import BaseModel, Field
 
+from app.agent import CheckOutcome, check_claim
 from app.answering import Answer, answer_question
 from app.config import get_settings
 from app.db import chunks_table_exists, create_pool
-from app.llm import LLMError
+from app.llm import LLMError, LLMLimitError
 from app.security import require_service_key
 
 logger = logging.getLogger("uvicorn.error")
@@ -24,6 +25,11 @@ class HealthResponse(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+
+
+class CheckClaimRequest(BaseModel):
+    claim_id: str = Field(pattern=r"^[0-9a-f]{24}$")
+    check_id: str = Field(pattern=r"^[0-9a-f]{24}$")
 
 
 @asynccontextmanager
@@ -70,6 +76,10 @@ def ask(body: AskRequest, request: Request) -> Answer:
     """Answer a question about the Forest Rights Act, with sources."""
     try:
         return answer_question(request.app.state.pool, body.question)
+    except LLMLimitError as error:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "The free AI limit has been reached. Try again later."
+        ) from error
     except LLMError as error:
         logger.error("LLM failed: %s", error)
         raise HTTPException(
@@ -80,3 +90,9 @@ def ask(body: AskRequest, request: Request) -> Answer:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Database unavailable"
         ) from error
+
+
+@app.post("/check-claim", dependencies=[Depends(require_service_key)])
+def check(body: CheckClaimRequest, request: Request) -> CheckOutcome:
+    """Run the Claim Checker agent. It saves a draft and never changes the claim."""
+    return check_claim(request.app.state.pool, body.claim_id, body.check_id)

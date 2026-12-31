@@ -98,7 +98,7 @@ test("viewers are limited to 10 questions, and other users are not affected", as
     for (let i = 0; i < 10; i++) assert.equal((await ask("viewer")).status, 200);
     const blocked = await ask("viewer");
     assert.equal(blocked.status, 429);
-    assert.match((await blocked.json()).message, /Too many questions/);
+    assert.match((await blocked.json()).message, /Too many AI requests/);
     assert.equal((await ask("officer")).status, 200);
 });
 
@@ -107,6 +107,13 @@ test("AI service errors become a clean 503 without details", async () => {
     const response = await ask("viewer");
     assert.equal(response.status, 503);
     assert.doesNotMatch(await response.text(), /secret/);
+});
+
+test("a used-up AI limit is explained to the user", async () => {
+    aiReply = { status: 429, body: {} };
+    const response = await ask("viewer");
+    assert.equal(response.status, 429);
+    assert.match((await response.json()).message, /free AI limit/);
 });
 
 test("a slow AI service gives a 504", async () => {

@@ -8,6 +8,7 @@ from psycopg import Connection
 from psycopg.rows import class_row
 from psycopg_pool import ConnectionPool
 
+from app.checklist import RuleSource
 from app.embeddings import embed_query
 
 TOP_K = 5
@@ -115,3 +116,19 @@ def fuse_rankings(rankings: list[list[int]]) -> list[int]:
         for rank, chunk_id in enumerate(ranking, start=1):
             scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (RRF_K + rank)
     return sorted(scores, key=lambda chunk_id: (-scores[chunk_id], chunk_id))
+
+
+def find_rule_chunk(pool: ConnectionPool, source: RuleSource) -> SearchResult:
+    """Load the chunk that contains a checklist rule."""
+    sql = """
+        SELECT id, document, page, page_end, section, content FROM public.chunks
+        WHERE document = %s AND split_part(section, ':', 1) = %s
+          AND %s BETWEEN page AND page_end AND strpos(content, %s) > 0
+        ORDER BY id LIMIT 1
+    """
+    params = [source.document, source.section, source.page, source.phrase]
+    with pool.connection() as conn, conn.cursor(row_factory=class_row(SearchResult)) as cursor:
+        chunk = cursor.execute(sql, params).fetchone()
+    if chunk is None:
+        raise LookupError(f"Checklist rule not found in the documents: {source}")
+    return chunk

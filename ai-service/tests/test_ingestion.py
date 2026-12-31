@@ -6,6 +6,7 @@ from dataclasses import replace
 import pytest
 from pypdf import PdfWriter
 
+from app.checklist import CHECKS
 from app.chunking import MAX_TOKENS, chunk_lines, join_lines, split_by_size
 from app.pdf_reader import IngestionError, Line, clean_page, read_source
 from app.sources import DOCS_DIR, load_sources
@@ -103,3 +104,15 @@ def test_website_serves_the_same_pdfs_we_ingested():
     for source in load_sources():
         served = hashlib.sha256((website_dir / source.file).read_bytes()).hexdigest()
         assert served == source.sha256
+
+
+def test_every_checklist_rule_is_really_in_the_documents(documents):
+    chunks = {"Forest Rights Act, 2006": documents["act"]}
+    for check in CHECKS:
+        source = check.source
+        assert any(
+            chunk.section.split(":")[0] == source.section
+            and chunk.page <= source.page <= chunk.page_end
+            and source.phrase in chunk.content
+            for chunk in chunks.get(source.document, documents["rules"])
+        ), check.key

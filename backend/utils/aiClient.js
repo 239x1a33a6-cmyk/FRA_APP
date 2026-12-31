@@ -29,6 +29,10 @@ const postToAiService = async (path, body) => {
         throw createError(503, "The AI assistant is unavailable. Please try again in a minute.");
     }
 
+    if (response.status === 429) {
+        throw createError(429, "The free AI limit has been reached. Please try again later.");
+    }
+
     // Log the real status for us. The user gets a general message.
     console.error(`AI service returned ${response.status} for ${path}`);
     throw createError(503, "The AI assistant is unavailable. Please try again in a minute.");

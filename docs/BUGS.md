@@ -57,3 +57,21 @@
 - **Cause:** Citations pointed only to tribal.nic.in, which was down.
 - **Fix:** The website serves its own copy of each PDF, with the official link beside it. A test compares
   the copies with the ingested files, so the page numbers always match.
+
+## 9. The agent wrote a perfect draft but called a tool that does not exist (Phase 8)
+- **Problem:** Claim checks failed at the last step with "The AI model is busy".
+- **Cause:** The model called a made-up tool named `json`, so Groq rejected the reply with a 400
+  (`tool_use_failed`, sometimes `output_parse_failed`). It was not busy; the message was misleading.
+- **Fix:** The agent tells the model about the mistake and lets it retry, inside the same six-call limit. After
+  the checklist and one search, only `save_draft` is allowed. The error messages now match the real cause.
+
+## 10. The free daily limit ran out during testing (Phase 8)
+- **Problem:** Every claim check suddenly failed in 0.1 seconds.
+- **Cause:** Groq's free plan allows 100 requests a day per model. The evaluation had used 60 of them.
+- **Fix:** The Claim Checker uses its own model (`LLM_AGENT_MODEL`), so it has its own limit. Users now see
+  "The free AI limit has been reached".
+
+## 11. New claims showed a green "Completed" step (existing bug, fixed in Phase 8)
+- **Problem:** The workflow list marked "Completed" as done for claims that had only been submitted.
+- **Cause:** The code treated every status except IN_PROCESS as finished.
+- **Fix:** `ClaimDetails.jsx` now checks that the claim is really at the COMPLETED stage.
