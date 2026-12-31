@@ -1,0 +1,13 @@
+# Local practice database, used until Supabase is set up.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - fra_ai_db:/var/lib/postgresql/data
+
+volumes:
+  fra_ai_db:
