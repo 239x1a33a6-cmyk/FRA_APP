@@ -29,3 +29,13 @@ Thumbs.db
 
 # dotenvx encrypted env
 .env.keys
+
+# Python (ai-service)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Supabase connection for ai-service
+ai-service/.env.supabase
+.model_cache/

@@ -1,0 +1,32 @@
+# Render Blueprint for the Python AI service only.
+# The Express backend already exists on Render and is not managed here.
+services:
+  - type: web
+    name: fra-ai-service
+    runtime: python
+    plan: free
+    region: frankfurt # closest Render region to the Supabase database in Ireland
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt && python -m scripts.download_model
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: FASTEMBED_CACHE_PATH
+        value: .model_cache # inside the project, so the built model is kept
+      - key: BACKEND_URL
+        value: https://fra-atlas-backend-ti60.onrender.com
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_AGENT_MODEL
+        value: openai/gpt-oss-20b
+      # Secrets: Render asks for these. Never write them here.
+      - key: DATABASE_URL
+        sync: false
+      - key: AI_SERVICE_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false

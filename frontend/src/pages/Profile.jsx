@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
+import Badge from '../components/Badge'
 
 export default function Profile() {
     const { user } = useAuth()
@@ -27,14 +28,14 @@ export default function Profile() {
             <div className="row g-3">
                 <div className="col-12 col-md-4">
                     <div className="section-card text-center">
-                        <div className="user-avatar mx-auto mb-2" style={{ width: 64, height: 64, fontSize: '1.4rem', background: '#1e5c9b', color: '#fff' }}>
+                        <div className="user-avatar mx-auto mb-2" style={{ width: 64, height: 64, fontSize: '1.4rem', background: 'var(--primary)', color: '#fff' }}>
                             {user?.name?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
                         </div>
                         <div style={{ fontWeight: 600, fontSize: '1rem' }}>{user?.name}</div>
-                        <div style={{ fontSize: '0.8rem', color: '#888' }}>{user?.email}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{user?.email}</div>
                         <div className="mt-2">
-                            <span className={`badge-status badge-${user?.role}`}>{user?.role}</span>
-                            {user?.authorityId && <div style={{ fontSize: '0.76rem', color: '#888', marginTop: '0.25rem' }}>{user.authorityId.name}</div>}
+                            <Badge value={user?.role} />
+                            {user?.authorityId && <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{user.authorityId.name}</div>}
                         </div>
                     </div>
                 </div>

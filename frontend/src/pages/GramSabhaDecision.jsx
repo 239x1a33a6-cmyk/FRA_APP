@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -47,7 +48,7 @@ export default function GramSabhaDecision() {
         <div>
             <div className="page-header">
                 <div>
-                    <div style={{ fontSize: '0.78rem', color: '#888' }}><a href={`/claims/${id}`}>← Back to Claim</a></div>
+                    <a href={`/claims/${id}`} className="back-link"><ChevronLeft size={15} aria-hidden="true" /> Back to claim</a>
                     <h2>Gram Sabha Resolution</h2>
                     <p>Claim {claim.claimNumber} · {claim.beneficiaryId?.name}</p>
                 </div>
@@ -55,7 +56,7 @@ export default function GramSabhaDecision() {
 
             {/* FRC Findings */}
             {latestV && (
-                <div className="section-card mb-3" style={{ borderLeft: '3px solid #e65100' }}>
+                <div className="section-card mb-3">
                     <h6>FRC Verification Findings</h6>
                     {[['Verified By', latestV.verifiedBy?.name], ['Site Visited', latestV.siteVisited ? 'Yes' : 'No'],
                     ['Claimed Area', latestV.claimedArea ? `${latestV.claimedArea} acres` : '—'],
@@ -111,7 +112,7 @@ export default function GramSabhaDecision() {
                 <div className="d-flex gap-2 mt-3">
                     <a href={`/claims/${id}`} className="btn btn-outline-secondary btn-sm">Cancel</a>
                     <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : '✓ Submit Resolution'}
+                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : 'Submit Resolution'}
                     </button>
                 </div>
             </form>

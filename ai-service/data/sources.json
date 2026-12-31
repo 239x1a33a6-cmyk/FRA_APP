@@ -1,0 +1,32 @@
+[
+  {
+    "document": "Forest Rights Act, 2006",
+    "file": "forest_rights_act_2006.pdf",
+    "sha256": "3ffad01ce7284b9c0cb98e2afbcbf0574d09a81ec1e63f88ee72624e5622088d",
+    "url": "https://indiacode.gov.in/server/api/core/bitstreams/783a50bf-d268-4344-9f5f-5bd0d327af85/content",
+    "publisher": "India Code, Government of India",
+    "first_page": 4,
+    "last_page": 11,
+    "style": "act"
+  },
+  {
+    "document": "Forest Rights Rules, 2007 (amended 2012)",
+    "file": "fra_rules_and_guidelines.pdf",
+    "sha256": "1f8bd8d09511c61c6b2f084593699014feb1fa2d01121179c3451c3549df3d84",
+    "url": "https://tribal.nic.in/uploads/2026/10/1d98ee05-1871-456a-b7f9-cadf15fab2c8.pdf",
+    "publisher": "Ministry of Tribal Affairs, Government of India",
+    "first_page": 19,
+    "last_page": 41,
+    "style": "rules"
+  },
+  {
+    "document": "Forest Rights Act Guidelines",
+    "file": "fra_rules_and_guidelines.pdf",
+    "sha256": "1f8bd8d09511c61c6b2f084593699014feb1fa2d01121179c3451c3549df3d84",
+    "url": "https://tribal.nic.in/uploads/2026/10/1d98ee05-1871-456a-b7f9-cadf15fab2c8.pdf",
+    "publisher": "Ministry of Tribal Affairs, Government of India",
+    "first_page": 43,
+    "last_page": 48,
+    "style": "guidelines"
+  }
+]

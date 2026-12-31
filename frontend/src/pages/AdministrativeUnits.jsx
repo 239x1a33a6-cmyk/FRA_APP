@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
+import Badge from '../components/Badge'
 
 export default function AdministrativeUnits() {
     const [units, setUnits] = useState([])
@@ -25,15 +26,14 @@ export default function AdministrativeUnits() {
         finally { setSubmitting(false) }
     }
 
-    const typeColors = { STATE: '#880e4f', DISTRICT: '#0277bd', SUB_DIVISION: '#e65100', MANDAL: '#6a1b9a', GRAM_PANCHAYAT: '#2e7d32', VILLAGE: '#00695c' }
 
     if (loading) return <div className="d-flex justify-content-center mt-5"><div className="spinner-border text-primary" /></div>
 
     return (
         <div>
             <div className="page-header">
-                <div><h2>Administrative Units</h2><p>Hierarchical administrative areas — State → District → Mandal → Village.</p></div>
-                <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>+ Add Unit</button>
+                <div><h2>Administrative Units</h2><p>Areas from state level down to each village</p></div>
+                <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>Add unit</button>
             </div>
 
             <div className="table-wrapper">
@@ -44,7 +44,7 @@ export default function AdministrativeUnits() {
                             {units.map(u => (
                                 <tr key={u._id}>
                                     <td style={{ fontWeight: 500 }}>{u.name}</td>
-                                    <td><span style={{ fontSize: '0.72rem', fontWeight: 600, color: typeColors[u.type] || '#333', background: '#f5f5f5', padding: '2px 6px', borderRadius: 4 }}>{u.type}</span></td>
+                                    <td><Badge value={u.type} /></td>
                                     <td style={{ fontSize: '0.78rem', fontFamily: 'monospace' }}>{u.code || '—'}</td>
                                     <td style={{ fontSize: '0.78rem' }}>{u.parentId?.name || '—'}</td>
                                 </tr>

@@ -1,0 +1,19 @@
+[
+  { "key": "GOVERNMENT_RECORD", "label": "Government record (census, survey, map, order, patta)", "isEvidence": true, "rule": "Rule 13(1)(a)" },
+  { "key": "GOVERNMENT_ID", "label": "Government ID (voter card, ration card, house tax receipt)", "isEvidence": true, "rule": "Rule 13(1)(b)" },
+  { "key": "PHYSICAL_FEATURES", "label": "Proof of house, bunds or other improvements to land", "isEvidence": true, "rule": "Rule 13(1)(c)" },
+  { "key": "COURT_RECORD", "label": "Court or quasi-judicial record", "isEvidence": true, "rule": "Rule 13(1)(d)" },
+  { "key": "RESEARCH_STUDY", "label": "Research study on customs and traditions", "isEvidence": true, "rule": "Rule 13(1)(e)" },
+  { "key": "PRINCELY_STATE_RECORD", "label": "Record from a former princely state or province", "isEvidence": true, "rule": "Rule 13(1)(f)" },
+  { "key": "TRADITIONAL_STRUCTURE", "label": "Proof of wells, burial grounds or sacred places", "isEvidence": true, "rule": "Rule 13(1)(g)" },
+  { "key": "GENEALOGY", "label": "Family tree linked to old land records", "isEvidence": true, "rule": "Rule 13(1)(h)" },
+  { "key": "ELDER_STATEMENT", "label": "Written statement of an elder (not a claimant)", "isEvidence": true, "rule": "Rule 13(1)(i)" },
+  { "key": "COMMUNITY_USE_RECORD", "label": "Proof of community use (nistar, grazing, fishing, forest produce)", "isEvidence": true, "rule": "Rule 13(2)(a)-(b)" },
+  { "key": "COMMUNITY_STRUCTURE", "label": "Proof of community structures, sacred groves or ponds", "isEvidence": true, "rule": "Rule 13(2)(c)" },
+  { "key": "FOREST_CLASSIFICATION", "label": "Record of earlier forest classification", "isEvidence": true, "rule": "Rule 13(2)(d)" },
+  { "key": "TRADITIONAL_AGRICULTURE", "label": "Proof of traditional agriculture", "isEvidence": true, "rule": "Rule 13(2)(e)" },
+  { "key": "ST_CERTIFICATE", "label": "Scheduled Tribe certificate", "isEvidence": false, "rule": "Form A" },
+  { "key": "COMMUNITY_FOREST_MAP", "label": "Map of the community forest resource", "isEvidence": false, "rule": "Form C" },
+  { "key": "GRAM_SABHA_MEMBER_LIST", "label": "List of Gram Sabha members", "isEvidence": false, "rule": "Form C" },
+  { "key": "OTHER", "label": "Other document", "isEvidence": false, "rule": "" }
+]

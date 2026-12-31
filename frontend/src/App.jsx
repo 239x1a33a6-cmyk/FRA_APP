@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import Login from './pages/Login'
@@ -18,6 +18,7 @@ import Authorities from './pages/Authorities'
 import AdministrativeUnits from './pages/AdministrativeUnits'
 import AuditLogs from './pages/AuditLogs'
 import Profile from './pages/Profile'
+import AskTheLaw from './pages/AskTheLaw'
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth()
@@ -33,6 +34,9 @@ const AdminRoute = ({ children }) => {
   return children
 }
 
+// The key restarts the page when the menu changes the filter in the address.
+const ClaimsPage = () => <Claims key={useLocation().search} />
+
 export default function App() {
   return (
     <Routes>
@@ -42,7 +46,7 @@ export default function App() {
 
       <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="claims" element={<Claims />} />
+        <Route path="claims" element={<ClaimsPage />} />
         <Route path="claims/new" element={<CreateClaim />} />
         <Route path="claims/:id" element={<ClaimDetails />} />
         <Route path="claims/:id/frc-verify" element={<FRCVerification />} />
@@ -52,6 +56,7 @@ export default function App() {
         <Route path="beneficiaries" element={<Beneficiaries />} />
         <Route path="beneficiaries/:id" element={<BeneficiaryDetails />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="ask" element={<AskTheLaw />} />
         <Route path="users" element={<AdminRoute><Users /></AdminRoute>} />
         <Route path="authorities" element={<AdminRoute><Authorities /></AdminRoute>} />
         <Route path="administrative-units" element={<AdminRoute><AdministrativeUnits /></AdminRoute>} />

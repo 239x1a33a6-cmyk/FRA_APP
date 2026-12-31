@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Users as UsersIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -45,7 +46,7 @@ export default function Beneficiaries() {
                     <h2>Beneficiaries</h2>
                     <p>Manage FRA claimants and right-holders.</p>
                 </div>
-                {isOfficer() && <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>+ Add Beneficiary</button>}
+                {isOfficer() && <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>Add beneficiary</button>}
             </div>
 
             <div className="form-card mb-3">
@@ -58,7 +59,7 @@ export default function Beneficiaries() {
             </div>
 
             <div className="table-wrapper">
-                <div className="px-3 py-2 border-bottom" style={{ fontSize: '0.82rem', color: '#888' }}>{total} beneficiar{total !== 1 ? 'ies' : 'y'} found</div>
+                <div className="px-3 py-2 border-bottom" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{total} beneficiar{total !== 1 ? 'ies' : 'y'} found</div>
                 <div className="table-responsive">
                     <table className="table">
                         <thead><tr><th>Name</th><th>Category</th><th>Gender</th><th>Village</th><th>Contact</th><th></th></tr></thead>
@@ -66,12 +67,12 @@ export default function Beneficiaries() {
                             {loading ? (
                                 <tr><td colSpan={6} className="text-center py-4"><span className="spinner-border spinner-border-sm text-primary" /></td></tr>
                             ) : beneficiaries.length === 0 ? (
-                                <tr><td colSpan={6} className="empty-state"><span className="fs-1">👥</span><p>No beneficiaries found</p></td></tr>
+                                <tr><td colSpan={6} className="empty-state"><UsersIcon size={34} aria-hidden="true" /><p>No beneficiaries found</p></td></tr>
                             ) : beneficiaries.map(b => (
                                 <tr key={b._id}>
                                     <td>
                                         <div style={{ fontWeight: 500 }}>{b.name}</div>
-                                        {b.fatherOrMotherName && <div style={{ fontSize: '0.72rem', color: '#888' }}>S/o D/o {b.fatherOrMotherName}</div>}
+                                        {b.fatherOrMotherName && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>S/o D/o {b.fatherOrMotherName}</div>}
                                     </td>
                                     <td><span className="badge-status badge-IFR">{b.category}</span></td>
                                     <td>{b.gender}</td>

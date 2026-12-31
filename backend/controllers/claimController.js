@@ -5,6 +5,7 @@ const ClaimDecision = require("../models/ClaimDecision");
 const ClaimHistory = require("../models/ClaimHistory");
 const ClaimDocument = require("../models/ClaimDocument");
 const { createAuditLog } = require("../utils/auditLogger");
+const documentTypes = require("../config/documentTypes.json");
 
 // Valid workflow transitions
 const VALID_TRANSITIONS = {
@@ -13,6 +14,13 @@ const VALID_TRANSITIONS = {
     GRAM_SABHA_DECISION: "SDLC_REVIEW",
     SDLC_REVIEW: "DLC_REVIEW",
     DLC_REVIEW: "COMPLETED"
+};
+
+// What each committee may decide
+const ALLOWED_DECISIONS = {
+    GRAM_SABHA: ["RECOMMENDED", "NOT_RECOMMENDED", "RETURNED"],
+    SDLC: ["RECOMMENDED", "NOT_RECOMMENDED", "RETURNED"],
+    DLC: ["APPROVED", "REJECTED", "RETURNED"]
 };
 
 // Helper to create history entry
@@ -261,6 +269,10 @@ const submitDecision = async (req, res, next) => {
             return res.status(400).json({ message: "decisionLevel and decision are required" });
         }
 
+        if (!Object.hasOwn(ALLOWED_DECISIONS, decisionLevel) || !ALLOWED_DECISIONS[decisionLevel].includes(decision)) {
+            return res.status(400).json({ message: `'${decision}' is not a valid decision for ${decisionLevel}` });
+        }
+
         // Validate stage matches decision level
         const stageMap = {
             GRAM_SABHA: "GRAM_SABHA_DECISION",
@@ -391,6 +403,9 @@ const getClaimDocuments = async (req, res, next) => {
     }
 };
 
+// ── GET /api/claims/document-types ───────────────────────────────────────────
+const getDocumentTypes = (req, res) => res.json(documentTypes);
+
 // ── POST /api/claims/:id/documents ────────────────────────────────────────────
 const addDocument = async (req, res, next) => {
     try {
@@ -400,6 +415,13 @@ const addDocument = async (req, res, next) => {
         const { documentType, documentName, documentUrl } = req.body;
         if (!documentType || !documentName || !documentUrl) {
             return res.status(400).json({ message: "documentType, documentName, and documentUrl are required" });
+        }
+        // A fixed list lets the Claim Checker match documents to rules.
+        if (!documentTypes.some((type) => type.key === documentType)) {
+            return res.status(400).json({ message: "Unknown documentType" });
+        }
+        if (!/^https?:\/\//i.test(documentUrl)) {
+            return res.status(400).json({ message: "documentUrl must start with http:// or https://" });
         }
 
         const doc = await ClaimDocument.create({
@@ -420,5 +442,5 @@ module.exports = {
     createClaim, getClaims, getClaimStats, getClaimById, updateClaim,
     forwardToFRC, submitVerification, submitDecision,
     getClaimHistory, getClaimVerifications, getClaimDecisions,
-    getClaimDocuments, addDocument
+    getClaimDocuments, addDocument, getDocumentTypes
 };

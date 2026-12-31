@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
+import { toLabel } from '../utils/labels'
 import { useAuth } from '../context/AuthContext'
 
 export default function SDLCReview() {
@@ -46,7 +48,7 @@ export default function SDLCReview() {
         <div>
             <div className="page-header">
                 <div>
-                    <div style={{ fontSize: '0.78rem', color: '#888' }}><a href={`/claims/${id}`}>← Back to Claim</a></div>
+                    <a href={`/claims/${id}`} className="back-link"><ChevronLeft size={15} aria-hidden="true" /> Back to claim</a>
                     <h2>SDLC Review</h2>
                     <p>Claim {claim.claimNumber} · {claim.beneficiaryId?.name}</p>
                 </div>
@@ -55,10 +57,10 @@ export default function SDLCReview() {
             <div className="row g-3 mb-3">
                 {latestV && (
                     <div className="col-md-6">
-                        <div className="section-card" style={{ borderLeft: '3px solid #e65100' }}>
+                        <div className="section-card">
                             <h6>FRC Verification</h6>
-                            {[['Site Visited', latestV.siteVisited ? '✓ Yes' : '✗ No'],
-                            ['Land Verified', latestV.landVerified ? '✓ Yes' : '✗ No'],
+                            {[['Site Visited', latestV.siteVisited ? 'Yes' : 'No'],
+                            ['Land Verified', latestV.landVerified ? 'Yes' : 'No'],
                             ['Claimed Area', latestV.claimedArea ? `${latestV.claimedArea} acres` : '—'],
                             ['Verified Area', latestV.verifiedArea ? `${latestV.verifiedArea} acres` : '—'],
                             ['Findings', latestV.findings]].map(([l, v]) => (
@@ -69,9 +71,9 @@ export default function SDLCReview() {
                 )}
                 {gsDecision && (
                     <div className="col-md-6">
-                        <div className="section-card" style={{ borderLeft: '3px solid #3949ab' }}>
+                        <div className="section-card">
                             <h6>Gram Sabha Resolution</h6>
-                            {[['Decision', gsDecision.decision], ['Resolution No.', gsDecision.resolutionNumber],
+                            {[['Decision', toLabel(gsDecision.decision)], ['Resolution No.', gsDecision.resolutionNumber],
                             ['Decided By', gsDecision.decidedBy?.name], ['Remarks', gsDecision.remarks]].map(([l, v]) => (
                                 <div className="info-row" key={l}><span className="info-label">{l}</span><span className="info-value">{v || '—'}</span></div>
                             ))}
@@ -118,7 +120,7 @@ export default function SDLCReview() {
                 <div className="d-flex gap-2 mt-3">
                     <a href={`/claims/${id}`} className="btn btn-outline-secondary btn-sm">Cancel</a>
                     <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : '✓ Submit Review'}
+                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : 'Submit Review'}
                     </button>
                 </div>
             </form>

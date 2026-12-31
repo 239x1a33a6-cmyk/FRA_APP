@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Check, Trees, Users, Wheat } from 'lucide-react'
 import api from '../services/api'
 
 export default function CreateClaim() {
@@ -67,11 +68,11 @@ export default function CreateClaim() {
                     <div key={s} className="d-flex align-items-center gap-1">
                         <div style={{
                             width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            background: i + 1 < step ? '#2e7d32' : i + 1 === step ? '#1e5c9b' : '#e0e0e0',
-                            color: i + 1 <= step ? '#fff' : '#999', fontSize: '0.75rem', fontWeight: 600, flexShrink: 0
-                        }}>{i + 1 < step ? '✓' : i + 1}</div>
-                        <span style={{ fontSize: '0.78rem', fontWeight: i + 1 === step ? 600 : 400, color: i + 1 === step ? '#1e5c9b' : '#888', whiteSpace: 'nowrap' }}>{s}</span>
-                        {i < steps.length - 1 && <div style={{ width: 24, height: 1, background: '#ddd', flexShrink: 0 }} />}
+                            background: i + 1 < step ? 'var(--primary)' : i + 1 === step ? 'var(--primary)' : 'var(--border)',
+                            color: i + 1 <= step ? '#fff' : 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 600, flexShrink: 0
+                        }}>{i + 1 < step ? <Check size={15} /> : i + 1}</div>
+                        <span style={{ fontSize: '0.78rem', fontWeight: i + 1 === step ? 600 : 400, color: i + 1 === step ? 'var(--primary)' : 'var(--text-muted)', whiteSpace: 'nowrap' }}>{s}</span>
+                        {i < steps.length - 1 && <div style={{ width: 24, height: 1, background: 'var(--border)', flexShrink: 0 }} />}
                     </div>
                 ))}
             </div>
@@ -85,15 +86,15 @@ export default function CreateClaim() {
                         <div className="form-section-title">Select Beneficiary / Claimant</div>
                         <input className="form-control form-control-sm mb-3" placeholder="Search beneficiary by name..."
                             value={bSearch} onChange={e => setBSearch(e.target.value)} />
-                        <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid #dee2e6', borderRadius: 6 }}>
+                        <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 6 }}>
                             {filteredB.map(b => (
                                 <div key={b._id} className="d-flex align-items-center gap-2 p-2"
-                                    style={{ cursor: 'pointer', background: form.beneficiaryId === b._id ? '#e8f0f9' : 'transparent', borderBottom: '1px solid #f5f5f5' }}
+                                    style={{ cursor: 'pointer', background: form.beneficiaryId === b._id ? 'var(--primary-light)' : 'transparent', borderBottom: '1px solid var(--neutral-light)' }}
                                     onClick={() => set('beneficiaryId', b._id)}>
-                                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: form.beneficiaryId === b._id ? '#1e5c9b' : '#ddd', flexShrink: 0 }} />
+                                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: form.beneficiaryId === b._id ? 'var(--primary)' : 'var(--border)', flexShrink: 0 }} />
                                     <div>
                                         <div style={{ fontSize: '0.84rem', fontWeight: 500 }}>{b.name}</div>
-                                        <div style={{ fontSize: '0.72rem', color: '#888' }}>{b.category} · {b.administrativeUnitId?.name}</div>
+                                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{b.category} · {b.administrativeUnitId?.name}</div>
                                     </div>
                                 </div>
                             ))}
@@ -108,20 +109,20 @@ export default function CreateClaim() {
                         <div className="form-section-title">Select Claim Type</div>
                         <div className="row g-3">
                             {[
-                                { type: 'IFR', title: 'Individual Forest Rights', desc: 'Rights of individual/families to cultivate/occupy forest land', icon: '🌾' },
-                                { type: 'CR', title: 'Community Rights', desc: 'Nistar, minor forest produce, water bodies, grazing rights', icon: '🏘️' },
-                                { type: 'CFR', title: 'Community Forest Resource', desc: 'Rights of communities to conserve and manage forest areas', icon: '🌳' }
-                            ].map(({ type, title, desc, icon }) => (
+                                { type: 'IFR', title: 'Individual Forest Rights', desc: 'Rights of individual/families to cultivate/occupy forest land', Icon: Wheat },
+                                { type: 'CR', title: 'Community Rights', desc: 'Nistar, minor forest produce, water bodies, grazing rights', Icon: Users },
+                                { type: 'CFR', title: 'Community Forest Resource', desc: 'Rights of communities to conserve and manage forest areas', Icon: Trees }
+                            ].map(({ type, title, desc, Icon }) => (
                                 <div className="col-12 col-md-4" key={type}>
                                     <div onClick={() => set('claimType', type)} style={{
-                                        border: `2px solid ${form.claimType === type ? '#1e5c9b' : '#dee2e6'}`,
+                                        border: `2px solid ${form.claimType === type ? 'var(--primary)' : 'var(--border)'}`,
                                         borderRadius: 8, padding: '1.25rem', cursor: 'pointer',
-                                        background: form.claimType === type ? '#e8f0f9' : '#fff'
+                                        background: form.claimType === type ? 'var(--primary-light)' : '#fff'
                                     }}>
-                                        <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{icon}</div>
+                                        <Icon size={24} color="var(--primary)" className="mb-2" aria-hidden="true" />
                                         <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>{type}</div>
                                         <div style={{ fontSize: '0.82rem', fontWeight: 500, marginBottom: '0.4rem' }}>{title}</div>
-                                        <div style={{ fontSize: '0.76rem', color: '#888' }}>{desc}</div>
+                                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{desc}</div>
                                     </div>
                                 </div>
                             ))}
@@ -237,13 +238,13 @@ export default function CreateClaim() {
 
             <div className="d-flex justify-content-between mt-3">
                 <button className="btn btn-outline-secondary btn-sm" onClick={() => step > 1 ? setStep(s => s - 1) : navigate('/claims')} disabled={loading}>
-                    {step === 1 ? 'Cancel' : '← Back'}
+                    {step === 1 ? 'Cancel' : 'Back'}
                 </button>
                 {step < 5 ? (
-                    <button className="btn btn-primary btn-sm" onClick={() => setStep(s => s + 1)}>Next →</button>
+                    <button className="btn btn-primary btn-sm" onClick={() => setStep(s => s + 1)}>Next</button>
                 ) : (
                     <button className="btn btn-primary btn-sm" onClick={submit} disabled={loading}>
-                        {loading ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : '✓ Submit Claim'}
+                        {loading ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : 'Submit Claim'}
                     </button>
                 )}
             </div>

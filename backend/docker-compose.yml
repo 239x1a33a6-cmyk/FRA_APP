@@ -1,0 +1,12 @@
+# Local practice database with fake data. The live site uses MongoDB Atlas.
+services:
+  mongo:
+    image: mongo:8
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - fra_mongo:/data/db
+
+volumes:
+  fra_mongo:
