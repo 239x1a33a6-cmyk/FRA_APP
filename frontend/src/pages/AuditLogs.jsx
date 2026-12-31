@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
+import Badge from '../components/Badge'
 
 export default function AuditLogs() {
     const [logs, setLogs] = useState([])
@@ -17,13 +18,12 @@ export default function AuditLogs() {
     useEffect(() => { fetch(page) }, [page])
 
     const pages = Math.ceil(total / 30)
-    const actionColors = { LOGIN: '#0277bd', REGISTER: '#2e7d32', CREATE: '#2e7d32', UPDATE: '#e65100', DELETE: '#c62828' }
 
     return (
         <div>
             <div className="page-header">
                 <div><h2>Audit Logs</h2><p>System activity log — all user actions are recorded.</p></div>
-                <span style={{ fontSize: '0.82rem', color: '#888' }}>{total.toLocaleString()} entries</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{total.toLocaleString()} entries</span>
             </div>
 
             <div className="table-wrapper">
@@ -35,20 +35,18 @@ export default function AuditLogs() {
                                 <tr><td colSpan={5} className="text-center py-4"><span className="spinner-border spinner-border-sm text-primary" /></td></tr>
                             ) : logs.map(log => (
                                 <tr key={log._id}>
-                                    <td style={{ fontSize: '0.75rem', color: '#888', whiteSpace: 'nowrap' }}>
+                                    <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                                         {new Date(log.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                                     </td>
                                     <td>
                                         <div style={{ fontWeight: 500, fontSize: '0.82rem' }}>{log.userId?.name || '—'}</div>
-                                        <div style={{ fontSize: '0.7rem', color: '#888' }}>{log.userId?.role}</div>
+                                        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{log.userId?.role}</div>
                                     </td>
                                     <td>
-                                        <span style={{ fontSize: '0.72rem', fontWeight: 600, color: actionColors[log.action] || '#333', background: '#f5f5f5', padding: '2px 6px', borderRadius: 4 }}>
-                                            {log.action}
-                                        </span>
+                                        <Badge value={log.action} />
                                     </td>
                                     <td style={{ fontSize: '0.78rem' }}>{log.entityType}</td>
-                                    <td style={{ fontSize: '0.78rem', color: '#555' }}>{log.description}</td>
+                                    <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{log.description}</td>
                                 </tr>
                             ))}
                         </tbody>

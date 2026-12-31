@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
+import { toLabel } from '../utils/labels'
 
 export default function Authorities() {
     const [authorities, setAuthorities] = useState([])
@@ -29,7 +30,6 @@ export default function Authorities() {
         finally { setSubmitting(false) }
     }
 
-    const typeColors = { FRC: '#e65100', GRAM_SABHA: '#3949ab', SDLC: '#6a1b9a', DLC: '#00695c' }
 
     if (loading) return <div className="d-flex justify-content-center mt-5"><div className="spinner-border text-primary" /></div>
 
@@ -37,7 +37,7 @@ export default function Authorities() {
         <div>
             <div className="page-header">
                 <div><h2>Authorities</h2><p>Manage FRC, Gram Sabha, SDLC, and DLC committees.</p></div>
-                <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>+ Add Authority</button>
+                <button className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>Add authority</button>
             </div>
 
             <div className="row g-3">
@@ -46,14 +46,14 @@ export default function Authorities() {
                     return (
                         <div className="col-12 col-md-6" key={type}>
                             <div className="section-card">
-                                <h6 style={{ color: typeColors[type] }}>{type.replace('_', ' ')} ({group.length})</h6>
-                                {group.length === 0 ? <div style={{ fontSize: '0.82rem', color: '#aaa' }}>None configured</div>
+                                <h6>{toLabel(type)} ({group.length})</h6>
+                                {group.length === 0 ? <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>None configured</div>
                                     : group.map(a => (
                                         <div key={a._id} className="d-flex justify-content-between align-items-start py-2 border-bottom">
                                             <div>
                                                 <div style={{ fontWeight: 500, fontSize: '0.84rem' }}>{a.name}</div>
-                                                <div style={{ fontSize: '0.72rem', color: '#888' }}>{a.administrativeUnitId?.name}</div>
-                                                {a.description && <div style={{ fontSize: '0.72rem', color: '#aaa' }}>{a.description}</div>}
+                                                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{a.administrativeUnitId?.name}</div>
+                                                {a.description && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{a.description}</div>}
                                             </div>
                                         </div>
                                     ))}

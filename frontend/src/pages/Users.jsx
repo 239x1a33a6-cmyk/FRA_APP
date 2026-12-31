@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
+import { CircleCheck } from 'lucide-react'
 import api from '../services/api'
+import Badge from '../components/Badge'
 
 export default function Users() {
     const [users, setUsers] = useState([])
@@ -98,8 +100,8 @@ export default function Users() {
             {tab === 'pending' && (
                 pending.length === 0 ? (
                     <div className="empty-state section-card">
-                        <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '0.75rem' }}>✓</span>
-                        <p style={{ color: '#888' }}>No pending approvals</p>
+                        <CircleCheck size={34} aria-hidden="true" />
+                        <p style={{ color: 'var(--text-muted)' }}>No pending approvals</p>
                     </div>
                 ) : (
                     <div className="table-wrapper">
@@ -113,8 +115,8 @@ export default function Users() {
                                         <tr key={u._id}>
                                             <td style={{ fontWeight: 500 }}>{u.name}</td>
                                             <td style={{ fontSize: '0.82rem' }}>{u.email}</td>
-                                            <td style={{ fontSize: '0.78rem', color: '#888' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
-                                            <td><span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#e65100', background: '#fff3e0', padding: '2px 8px', borderRadius: 4 }}>PENDING</span></td>
+                                            <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+                                            <td><Badge value="PENDING" /></td>
                                             <td>
                                                 <button className="btn btn-primary btn-sm me-1" onClick={() => openApprove(u)}>Approve</button>
                                                 <button className="btn btn-outline-danger btn-sm" onClick={() => updateUser(u._id, { isActive: false })}>Reject</button>
@@ -158,7 +160,7 @@ export default function Users() {
                                             </select>
                                         </td>
                                         <td>
-                                            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: u.isActive ? '#2e7d32' : '#c62828' }}>
+                                            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: u.isActive ? 'var(--primary)' : 'var(--red)' }}>
                                                 {u.isActive ? 'Active' : 'Inactive'}
                                             </span>
                                         </td>
@@ -187,7 +189,7 @@ export default function Users() {
                             <form onSubmit={handleApprove}>
                                 <div className="modal-body">
                                     {error && <div className="alert alert-danger py-2 mb-3" style={{ fontSize: '0.82rem' }}>{error}</div>}
-                                    <div className="section-card mb-3" style={{ background: '#f8f9fa' }}>
+                                    <div className="section-card mb-3" style={{ background: 'var(--bg)' }}>
                                         {[['Name', approveModal.name], ['Email', approveModal.email],
                                         ['Registered', new Date(approveModal.createdAt).toLocaleDateString('en-IN')]].map(([l, v]) => (
                                             <div className="info-row" key={l}><span className="info-label">{l}</span><span className="info-value">{v}</span></div>
@@ -210,7 +212,7 @@ export default function Users() {
                                                 <option value="">No specific authority</option>
                                                 {authorities.map(a => <option key={a._id} value={a._id}>{a.name} ({a.type})</option>)}
                                             </select>
-                                            <div style={{ fontSize: '0.72rem', color: '#888', marginTop: '0.25rem' }}>
+                                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                                                 Assigning an authority restricts this officer to only see and process claims at that level.
                                             </div>
                                         </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { SearchCheck } from 'lucide-react'
 import api from '../services/api'
 import AiDisclaimer from './AiDisclaimer'
 import SourceCard from './SourceCard'
@@ -72,7 +73,7 @@ export default function ClaimChecker({ claimId }) {
             <div aria-live="polite">
                 {error && <div className="alert alert-danger py-2">{error}</div>}
                 {!loading && !running && !latest && !error && (
-                    <div className="empty-state"><span className="fs-1">🔎</span><p>This claim has not been checked yet</p></div>
+                    <div className="empty-state"><SearchCheck size={34} aria-hidden="true" /><p>This claim has not been checked yet</p></div>
                 )}
                 {!running && latest && <CheckCard key={latest._id} check={latest} onDecide={decide} />}
             </div>

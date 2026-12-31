@@ -1,13 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { FileSearch } from 'lucide-react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
-
-const STAGE_LABELS = {
-    GRAM_SABHA: 'Gram Sabha', FRC_VERIFICATION: 'FRC Verification',
-    GRAM_SABHA_DECISION: 'Gram Sabha Decision', SDLC_REVIEW: 'SDLC Review',
-    DLC_REVIEW: 'DLC Review', COMPLETED: 'Completed'
-}
+import Badge from '../components/Badge'
+import { STAGE_LABELS } from '../utils/labels'
 
 // Map authority type → default stage filter
 const AUTHORITY_DEFAULT_STAGE = {
@@ -22,8 +19,9 @@ export default function Claims() {
     const [searchParams] = useSearchParams()
     const authorityType = user?.authorityId?.type
 
-    // Default stage from URL param → or authority's natural stage → or empty
-    const defaultStage = searchParams.get('stage') || AUTHORITY_DEFAULT_STAGE[authorityType] || ''
+    // ?stage=all shows everything. Without a stage, officers start with their own level.
+    const stageParam = searchParams.get('stage')
+    const defaultStage = stageParam === 'all' ? '' : stageParam || AUTHORITY_DEFAULT_STAGE[authorityType] || ''
 
     const [claims, setClaims] = useState([])
     const [total, setTotal] = useState(0)
@@ -73,13 +71,9 @@ export default function Claims() {
             <div className="page-header">
                 <div>
                     <h2>Claims</h2>
-                    <p>
-                        {authorityType
-                            ? `Showing claims at ${STAGE_LABELS[AUTHORITY_DEFAULT_STAGE[authorityType]] || 'all stages'} by default`
-                            : 'Manage and track Forest Rights Act claims.'}
-                    </p>
+                    <p>Track every claim from the Gram Sabha to the final decision</p>
                 </div>
-                {isOfficer() && <Link to="/claims/new" className="btn btn-primary btn-sm">+ New Claim</Link>}
+                {isOfficer() && <Link to="/claims/new" className="btn btn-primary btn-sm">New claim</Link>}
             </div>
 
             {/* Filters */}
@@ -88,7 +82,7 @@ export default function Claims() {
                     <div className="row g-2 align-items-end">
                         <div className="col-12 col-md-3">
                             <label className="form-label">Search</label>
-                            <input className="form-control form-control-sm" placeholder="Claim number or name..."
+                            <input className="form-control form-control-sm" placeholder="Claim number"
                                 value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} />
                         </div>
                         <div className="col-6 col-md-2">
@@ -105,7 +99,7 @@ export default function Claims() {
                             <label className="form-label">
                                 Stage
                                 {authorityType && AUTHORITY_DEFAULT_STAGE[authorityType] && (
-                                    <span style={{ fontSize: '0.68rem', color: '#888', marginLeft: '0.4rem' }}>
+                                    <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginLeft: '0.4rem' }}>
                                         (your level highlighted)
                                     </span>
                                 )}
@@ -116,7 +110,7 @@ export default function Claims() {
                                 {Object.entries(STAGE_LABELS).map(([v, l]) => (
                                     <option key={v} value={v}
                                         style={{ fontWeight: AUTHORITY_DEFAULT_STAGE[authorityType] === v ? 700 : 400 }}>
-                                        {l}{AUTHORITY_DEFAULT_STAGE[authorityType] === v ? ' ← Your Level' : ''}
+                                        {l}{AUTHORITY_DEFAULT_STAGE[authorityType] === v ? ' (your level)' : ''}
                                     </option>
                                 ))}
                             </select>
@@ -144,7 +138,7 @@ export default function Claims() {
             {/* Table */}
             <div className="table-wrapper">
                 <div className="d-flex justify-content-between align-items-center p-3 border-bottom">
-                    <span style={{ fontSize: '0.82rem', color: '#888' }}>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                         {total} claim{total !== 1 ? 's' : ''} found
                         {filters.currentStage && <span> — filtered by <strong>{STAGE_LABELS[filters.currentStage]}</strong></span>}
                     </span>
@@ -160,38 +154,33 @@ export default function Claims() {
                                 <th>Current Stage</th>
                                 <th>Status</th>
                                 <th>Date</th>
-                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
-                                <tr><td colSpan={8} className="text-center py-4"><span className="spinner-border spinner-border-sm text-primary" /></td></tr>
+                                <tr><td colSpan={7} className="text-center py-4"><span className="spinner-border spinner-border-sm text-primary" /></td></tr>
                             ) : claims.length === 0 ? (
-                                <tr><td colSpan={8}>
+                                <tr><td colSpan={7}>
                                     <div className="empty-state">
-                                        <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '0.75rem' }}>—</span>
+                                        <FileSearch size={34} aria-hidden="true" />
                                         <p>No claims found for selected filters</p>
                                         <button className="btn btn-outline-secondary btn-sm mt-2" onClick={clearFilters}>Clear Filters</button>
                                     </div>
                                 </td></tr>
                             ) : claims.map(c => (
                                 <tr key={c._id}>
-                                    <td><span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{c.claimNumber}</span></td>
+                                    <td><Link to={`/claims/${c._id}`} className="claim-link">{c.claimNumber}</Link></td>
                                     <td>
                                         <div>{c.beneficiaryId?.name || '—'}</div>
-                                        <div style={{ fontSize: '0.72rem', color: '#888' }}>{c.beneficiaryId?.category}</div>
+                                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{c.beneficiaryId?.category}</div>
                                     </td>
-                                    <td><span className={`badge-status badge-${c.claimType}`}>{c.claimType}</span></td>
-                                    <td style={{ fontSize: '0.78rem' }}>{c.administrativeUnitId?.name || '—'}</td>
+                                    <td><Badge value={c.claimType} /></td>
+                                    <td>{c.administrativeUnitId?.name || '—'}</td>
                                     <td>
-                                        <span className={`badge-status badge-${c.currentStage}`}
-                                            style={{ fontWeight: AUTHORITY_DEFAULT_STAGE[authorityType] === c.currentStage ? 700 : 400 }}>
-                                            {STAGE_LABELS[c.currentStage]}
-                                        </span>
+                                        <Badge value={c.currentStage} />
                                     </td>
-                                    <td><span className={`badge-status badge-${c.overallStatus}`}>{c.overallStatus}</span></td>
-                                    <td style={{ fontSize: '0.78rem', color: '#888' }}>{new Date(c.createdAt).toLocaleDateString('en-IN')}</td>
-                                    <td><Link to={`/claims/${c._id}`} className="btn btn-outline-primary btn-sm">View</Link></td>
+                                    <td><Badge value={c.overallStatus} /></td>
+                                    <td style={{ color: 'var(--text-muted)' }}>{new Date(c.createdAt).toLocaleDateString('en-IN')}</td>
                                 </tr>
                             ))}
                         </tbody>

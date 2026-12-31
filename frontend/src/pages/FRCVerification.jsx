@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -50,7 +51,7 @@ export default function FRCVerification() {
         <div>
             <div className="page-header">
                 <div>
-                    <div style={{ fontSize: '0.78rem', color: '#888' }}><a href={`/claims/${id}`}>← Back to Claim</a></div>
+                    <a href={`/claims/${id}`} className="back-link"><ChevronLeft size={15} aria-hidden="true" /> Back to claim</a>
                     <h2>FRC Physical Verification</h2>
                     <p>Claim {claim.claimNumber} — {claim.claimType} | Beneficiary: {claim.beneficiaryId?.name}</p>
                 </div>
@@ -63,7 +64,7 @@ export default function FRCVerification() {
                     {[['Claim No.', claim.claimNumber], ['Type', claim.claimType], ['Beneficiary', claim.beneficiaryId?.name],
                     ['Location', claim.administrativeUnitId?.name], ['Claimed Area', claim.claimDetails?.landArea ? `${claim.claimDetails.landArea} acres` : '—']].map(([l, v]) => (
                         <div className="col-6 col-md-3" key={l}>
-                            <div style={{ fontSize: '0.72rem', color: '#888' }}>{l}</div>
+                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{l}</div>
                             <div style={{ fontSize: '0.84rem', fontWeight: 500 }}>{v || '—'}</div>
                         </div>
                     ))}
@@ -137,7 +138,7 @@ export default function FRCVerification() {
                 <div className="d-flex gap-2 mt-3">
                     <a href={`/claims/${id}`} className="btn btn-outline-secondary btn-sm">Cancel</a>
                     <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : '✓ Submit Verification'}
+                        {submitting ? <><span className="spinner-border spinner-border-sm me-2" />Submitting...</> : 'Submit Verification'}
                     </button>
                 </div>
             </form>

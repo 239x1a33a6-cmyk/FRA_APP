@@ -22,13 +22,14 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Response interceptor — redirect to login on 401 (except /auth/me which is the initial check)
+// Response interceptor — redirect to login on 401 (except for the calls listed below)
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     const url = err.config?.url || ''
-    // Don't redirect for the auth check itself — AuthContext handles that gracefully
-    if (err.response?.status === 401 && !url.includes('/auth/me')) {
+    // These pages show the problem themselves. A redirect would wipe the "wrong password" message.
+    const handlesOwn401 = ['/auth/me', '/auth/login'].some(path => url.includes(path))
+    if (err.response?.status === 401 && !handlesOwn401) {
       localStorage.removeItem('fra_token')
       window.location.href = '/login'
     }

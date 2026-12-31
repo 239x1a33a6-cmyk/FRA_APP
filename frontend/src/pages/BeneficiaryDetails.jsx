@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import { useParams, Link } from 'react-router-dom'
 import api from '../services/api'
+import Badge from '../components/Badge'
 
 export default function BeneficiaryDetails() {
     const { id } = useParams()
@@ -26,7 +28,7 @@ export default function BeneficiaryDetails() {
         <div>
             <div className="page-header">
                 <div>
-                    <div style={{ fontSize: '0.78rem', color: '#888' }}><Link to="/beneficiaries">← Beneficiaries</Link></div>
+                    <Link to="/beneficiaries" className="back-link"><ChevronLeft size={15} aria-hidden="true" /> Beneficiaries</Link>
                     <h2>{b.name}</h2>
                     <p><span className="badge-status badge-IFR">{b.category}</span> · {b.administrativeUnitId?.name}</p>
                 </div>
@@ -53,10 +55,10 @@ export default function BeneficiaryDetails() {
                             <div key={c._id} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                                 <div>
                                     <span style={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.84rem' }}>{c.claimNumber}</span>
-                                    <span className={`badge-status badge-${c.claimType} ms-2`} style={{ fontSize: '0.68rem' }}>{c.claimType}</span>
+                                    <Badge value={c.claimType} className="ms-2" />
                                 </div>
                                 <div className="d-flex align-items-center gap-2">
-                                    <span className={`badge-status badge-${c.overallStatus}`}>{c.overallStatus}</span>
+                                    <Badge value={c.overallStatus} />
                                     <Link to={`/claims/${c._id}`} className="btn btn-outline-primary btn-sm">View</Link>
                                 </div>
                             </div>

@@ -90,3 +90,9 @@
 - **Cause:** A race condition: both requests looked before either had created its check.
 - **Fix:** A partial unique index in MongoDB (`one_running_check`) allows one RUNNING check per claim.
   Tested with two real simultaneous requests: one runs, the other gets a 409.
+
+## 14. A wrong password showed no message (existing bug, fixed in the redesign)
+- **Problem:** After a wrong password, the login page simply reloaded.
+- **Cause:** The Axios interceptor sends every 401 to `/login`. For the login call itself, that reload wiped the
+  error message before anyone could read it.
+- **Fix:** `services/api.js` leaves 401s from `/auth/login` to the login page.
