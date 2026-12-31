@@ -14,6 +14,7 @@ const authorityRoutes = require("./routes/authorityRoutes");
 const beneficiaryRoutes = require("./routes/beneficiaryRoutes");
 const claimRoutes = require("./routes/claimRoutes");
 const auditLogRoutes = require("./routes/auditLogRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 dotenv.config();
 
@@ -57,6 +58,7 @@ app.use("/api/authorities", authorityRoutes);
 app.use("/api/beneficiaries", beneficiaryRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/audit-logs", auditLogRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Health check
 app.get("/", (req, res) => {
